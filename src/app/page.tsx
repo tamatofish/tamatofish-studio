@@ -15,7 +15,6 @@ const TeamSection = dynamic(
   () => import('@/components/team-section').then((mod) => mod.TeamSection),
   { 
     ssr: false,
-    // 加载中的占位骨架屏
     loading: () => (
       <div className="flex h-40 items-center justify-center text-xs font-light tracking-widest text-[#9b9ea4]">
         加载中...
@@ -42,7 +41,6 @@ const TIMELINE = [
   { time: '2026.01 —', text: '以多项目并行的技术验证方式，开发新一代《港湾》，让理想继续生长。' },
 ];
 
-/* 👇 隐藏了 03 MAGIC 产品，数据直接清空 */
 const PRODUCTS: any[] = [];
 
 interface ChangelogItem {
@@ -70,6 +68,23 @@ const FOOTER_LINKS = [
   { href: '/', label: '官网首页' },
   { href: '/register', label: '访客注册' },
   { href: '/staff-login', label: '成员入口' },
+];
+
+const MERCH_SERVICES = [
+  {
+    title: 'MOC 积木购买',
+    desc: '发售番茄鱼工作室官方授权的 MOC 积木套装。包含《港湾》游戏场景还原、载具模型与工作室吉祥物等限量实体套装。',
+    tag: 'OFFICIAL MOC',
+    action: '前往购买',
+    href: '/merch',
+  },
+  {
+    title: 'MOC 专属定制',
+    desc: '提供基于工作室 IP 与个人形象的 MOC 专属定制。从图纸设计、零件挑选到实体代拼，我们将游戏里的硬核美学与你的奇思妙想，以积木的形式在现实中重构。',
+    tag: 'CUSTOM BUILD',
+    action: '联系定制',
+    href: '/merch',
+  },
 ];
 
 export default function Home() {
@@ -145,12 +160,14 @@ export default function Home() {
     }, 700);
   };
 
-  const handleProductClick = (href: string) => {
+  // 👇 新增统一的跳转过渡函数
+  const handleNavigate = (e: React.MouseEvent, href: string) => {
+    e.preventDefault();
     if (exiting) return;
     setExiting(true);
     window.setTimeout(() => {
       window.location.href = href;
-    }, 750);
+    }, 700);
   };
 
   const handleFooterClick = (e: React.MouseEvent, href: string) => {
@@ -280,6 +297,51 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="border-t border-[#e3e4e8]">
+          <div className="mx-auto max-w-6xl px-6 py-24">
+            <div className="grid gap-12 lg:grid-cols-[220px_1fr]">
+              <div>
+                <p className="text-xs font-light tracking-[0.4em] text-[#b9bcc2]">03</p>
+                <h2 className="mt-3 text-2xl font-light tracking-[0.2em] text-[#1b1c1e]">实体周边</h2>
+                <p className="mt-2 text-xs font-light tracking-[0.3em] text-[#9b9ea4]">PHYSICAL MERCH</p>
+                <div className="mt-4 h-px w-10 bg-[#e8704a]" />
+                <p className="mt-6 max-w-[220px] text-xs font-light leading-6 text-[#9b9ea4]">
+                  围绕 MOC 积木，购买官方套装或将你的专属灵感实体化。
+                </p>
+              </div>
+              
+              <div className="grid gap-6 sm:grid-cols-2">
+                {MERCH_SERVICES.map((service) => (
+                  <div
+                    key={service.title}
+                    className="group relative flex h-full flex-col overflow-hidden border border-[#e3e4e8] bg-white p-8 transition-all duration-300 hover:border-[#d4d6da] hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.08)]"
+                  >
+                    <div className="absolute inset-x-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-[#e8704a]/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                    <p className="text-[10px] font-light tracking-[0.3em] text-[#b9bcc2]">{service.tag}</p>
+                    <h3 className="mt-3 text-xl font-light tracking-wider text-[#1b1c1e]">{service.title}</h3>
+                    <p className="mt-4 flex-1 text-sm font-light leading-7 text-[#55585e]">{service.desc}</p>
+                    
+                    <div className="mt-8">
+                      {/* 👇 修改：加入 onClick 触发过渡跳转 */}
+                      <Link
+                        href={service.href}
+                        onClick={(e) => handleNavigate(e, service.href)}
+                        className="flex w-full items-center justify-between border border-[#e3e4e8] px-5 py-3 text-[11px] font-light tracking-[0.2em] text-[#55585e] transition-colors hover:border-[#1b1c1e] hover:bg-[#1b1c1e] hover:text-white"
+                      >
+                        {service.action}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-300 group-hover:translate-x-1">
+                          <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+            </div>
+          </div>
+        </section>
+
         {PRODUCTS.length > 0 && (
           <section className="border-t border-[#e3e4e8]">
             <div className="mx-auto max-w-6xl px-6 py-24">
@@ -298,10 +360,7 @@ export default function Home() {
                     <ProductParticleBoxes key={p.name} className="h-full">
                       <Link
                         href={p.href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleProductClick(p.href);
-                        }}
+                        onClick={(e) => handleNavigate(e, p.href)}
                         className="flex h-full w-full flex-col bg-white p-7 text-left"
                       >
                         <p className="text-lg font-light tracking-wider text-[#1b1c1e]">{p.name}</p>
