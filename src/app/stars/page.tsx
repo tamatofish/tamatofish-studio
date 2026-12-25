@@ -108,7 +108,7 @@ function raDecToAltAz(raHours: number, decDeg: number, latDeg: number, lstDeg: n
 }
 
 const START_TIME = new Date(2008, 11, 17, 0, 0, 0).getTime();
-const TIME_SCALE = 300;
+const TIME_SCALE = 1;
 
 interface EarthPt { x: number; y: number; z: number; a: number; size: number; land: boolean; tw: number; }
 interface Dust { x: number; y: number; z: number; vx: number; vy: number; r: number; a: number; tw: number; }
@@ -176,7 +176,6 @@ export default function StarsPage() {
   const chartRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const simTimeRef = useRef(START_TIME);
-  const lstRef = useRef(0);
 
   useEffect(() => { enteredRef.current = entered; }, [entered]);
 
@@ -221,6 +220,7 @@ export default function StarsPage() {
     const OBSERVER_LAT = 35;
     const SAG_RA_HOURS = 19.0;
     const STAR_ROT_SPEED = 0.00025;
+    const INITIAL_LST = ((gmst(toJulianDay(new Date(START_TIME))) + 120) % 360 + 360) % 360;
 
     const glowSprite = makeGlowSprite(96);
     const glowSpriteSmall = makeGlowSprite(48);
@@ -813,7 +813,7 @@ export default function StarsPage() {
 
     const drawSagittarius = (
       ox: number, oy: number, scale: number, density: number,
-      lstDeg: number, clipEarth: { cx: number; cy: number; r: number } | null
+      clipEarth: { cx: number; cy: number; r: number } | null
     ) => {
       const p = pointerRef.current;
 
@@ -859,10 +859,10 @@ export default function StarsPage() {
       const breathe = 1 + Math.sin(t * 0.00024) * 0.012;
 
       // 初始对齐：星座正对地球上方
-      const sagHaDeg = ((lstDeg - SAG_RA_HOURS * 15) % 360 + 360) % 360;
+      const sagHaDeg = ((INITIAL_LST - SAG_RA_HOURS * 15) % 360 + 360) % 360;
       const baseAngle = sagHaDeg * Math.PI / 180;
       const initialOffset = Math.PI / 2;
-      const clusterAngle = baseAngle - initialOffset;
+      const clusterAngle = baseAngle - initialOffset + Math.sin(t * 0.000035) * 0.045;
       const cosA = Math.cos(clusterAngle);
       const sinA = Math.sin(clusterAngle);
       const tiltCos = Math.cos(CLUSTER_ORBIT_TILT);
@@ -876,8 +876,8 @@ export default function StarsPage() {
         const ry = (s.y - 0.5) * scale * breathe;
         const rotX = rx * cosA - ry * sinA;
         const rotY = (rx * sinA + ry * cosA) * tiltCos;
-        const moveX = d.vx * t * 0.08 + Math.sin(t * d.orbitSpeed + d.phase) * d.orbitR;
-        const moveY = d.vy * t * 0.08 + Math.cos(t * d.orbitSpeed * 0.8 + d.phase) * d.orbitR * 0.8;
+        const moveX = d.vx * 120 + Math.sin(t * d.orbitSpeed + d.phase) * d.orbitR;
+        const moveY = d.vy * 120 + Math.cos(t * d.orbitSpeed * 0.8 + d.phase) * d.orbitR * 0.8;
         return {
           x: ox + rotX + driftX + moveX + Math.sin(t * 0.00042 + i * 1.7) * 1.6,
           y: oy + centerShiftY + rotY + driftY + moveY + Math.cos(t * 0.00037 + i * 2.3) * 1.4,
@@ -1035,8 +1035,6 @@ export default function StarsPage() {
     const drawFrame = (dt: number) => {
       const step = dt / 16.6667;
       simTimeRef.current += dt * TIME_SCALE;
-      const jd = toJulianDay(new Date(simTimeRef.current));
-      lstRef.current = ((gmst(jd) + 120) % 360 + 360) % 360;
 
       t += dt;
 
@@ -1077,7 +1075,7 @@ export default function StarsPage() {
       drawDust(p.x, p.y, lerp(0.85, 0.72, mix));
       if (entryA > 0.005) drawEntry(cx, cy, entryA);
 
-      const lstDeg = lstRef.current;
+      const skyLst = INITIAL_LST + Math.sin(t * 0.000025) * 0.3;
 
       ctx.globalAlpha = sceneA;
       if (sceneA > 0.005) {
@@ -1154,8 +1152,8 @@ export default function StarsPage() {
           : null;
         ctx.save();
         ctx.globalAlpha = sceneA;
-        drawDecemberSky(starX, starY, decScale, 1, lstDeg, clipEarth);
-        drawSagittarius(starX, starY, sgrScale, 1, lstDeg, clipEarth);
+        drawDecemberSky(starX, starY, decScale, 1, skyLst, clipEarth);
+        drawSagittarius(starX, starY, sgrScale, 1, clipEarth);
         ctx.restore();
 
         // 4) 过渡中点的一层极淡呼吸光，避免两屏生硬切换
