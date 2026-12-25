@@ -15,6 +15,6 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export default function GreyWalkerLayout({ children }: { children: React.ReactNode }) {
+export default function StarsLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

@@ -165,7 +165,7 @@ function makeGlowSprite(size: number): HTMLCanvasElement {
   return c;
 }
 
-export default function GreyWalkerPage() {
+export default function StarsPage() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [entered, setEntered] = useState(false);
