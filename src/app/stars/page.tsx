@@ -20,32 +20,204 @@ const SAGITTARIUS_EDGES: Array<[number, number]> = [
   [0, 4], [4, 7], [7, 5], [5, 6], [6, 4], [2, 10],
 ];
 
-// ============ 冬季亮星 ============
-interface DecStar { name: string; ra: number; dec: number; mag: number; }
+// ============ 十二月十七日的冬夜星空 ============
+// 以北纬 35°、东经 120°、12 月 17 日午夜为参照：
+// 除射手座外，冬季星空里还能看到猎户、金牛、御夫、双子、大犬、小犬、仙后、狮子与大熊座。
+type WinterGroupKey =
+  | 'orion' | 'taurus' | 'auriga' | 'cma' | 'cmi'
+  | 'gemini' | 'cassiopeia' | 'leo' | 'uma';
 
-const DECEMBER_STARS: DecStar[] = [
-  { name: '天狼星', ra: 6.752, dec: -16.716, mag: -1.46 },
-  { name: '参宿四', ra: 5.919, dec: 7.407, mag: 0.50 },
-  { name: '南河三', ra: 7.655, dec: 5.225, mag: 0.34 },
-  { name: '参宿七', ra: 5.242, dec: -8.202, mag: 0.13 },
-  { name: '参宿三', ra: 5.533, dec: -0.299, mag: 2.23 },
-  { name: '参宿二', ra: 5.604, dec: -1.202, mag: 1.69 },
-  { name: '参宿一', ra: 5.679, dec: -1.943, mag: 1.77 },
-  { name: '毕宿五', ra: 4.599, dec: 16.509, mag: 0.85 },
-  { name: '五车二', ra: 5.278, dec: 45.998, mag: 0.08 },
-  { name: '北河三', ra: 7.755, dec: 28.026, mag: 1.14 },
-  { name: '北河二', ra: 7.577, dec: 31.888, mag: 1.58 },
-  { name: '天船三', ra: 3.405, dec: 49.861, mag: 1.79 },
-  { name: '水委一', ra: 1.629, dec: -57.237, mag: 0.46 },
-  { name: '土司空', ra: 0.438, dec: -42.306, mag: 2.04 },
+interface WinterStarDef { name: string; ra: number; dec: number; mag: number; }
+interface WinterGroupDef { key: WinterGroupKey; name: string; stars: WinterStarDef[]; edges: Array<[number, number]>; }
+
+const WINTER_GROUPS: WinterGroupDef[] = [
+  {
+    key: 'orion', name: '猎户座',
+    stars: [
+      { name: '参宿四', ra: 5.919, dec: 7.407, mag: 0.42 },
+      { name: '参宿五', ra: 5.418, dec: 6.35, mag: 1.64 },
+      { name: '参宿一', ra: 5.679, dec: -1.943, mag: 1.77 },
+      { name: '参宿二', ra: 5.604, dec: -1.202, mag: 1.69 },
+      { name: '参宿三', ra: 5.533, dec: -0.299, mag: 2.23 },
+      { name: '参宿六', ra: 5.796, dec: -9.67, mag: 2.06 },
+      { name: '参宿七', ra: 5.242, dec: -8.202, mag: 0.13 },
+      { name: '觜宿一', ra: 5.586, dec: 9.934, mag: 3.39 },
+    ],
+    edges: [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [7, 0], [7, 1]],
+  },
+  {
+    key: 'taurus', name: '金牛座',
+    stars: [
+      { name: '毕宿五', ra: 4.599, dec: 16.509, mag: 0.85 },
+      { name: '五车五', ra: 5.438, dec: 28.607, mag: 1.65 },
+      { name: '天关', ra: 5.627, dec: 21.143, mag: 3.0 },
+      { name: '毕宿一', ra: 4.478, dec: 19.18, mag: 3.53 },
+      { name: '毕宿四', ra: 4.33, dec: 15.627, mag: 3.65 },
+      { name: '毕宿三', ra: 4.382, dec: 17.542, mag: 3.76 },
+      { name: '毕宿六', ra: 4.479, dec: 15.871, mag: 3.4 },
+      { name: '昴宿六', ra: 3.791, dec: 24.105, mag: 2.87 },
+      { name: '昴宿七', ra: 3.819, dec: 24.053, mag: 3.63 },
+      { name: '昴宿一', ra: 3.747, dec: 24.113, mag: 3.7 },
+      { name: '昴宿四', ra: 3.763, dec: 24.367, mag: 3.87 },
+      { name: '昴宿五', ra: 3.772, dec: 23.948, mag: 4.18 },
+    ],
+    edges: [[0, 1], [0, 2], [0, 4], [4, 5], [5, 6], [6, 3], [3, 0]],
+  },
+  {
+    key: 'auriga', name: '御夫座',
+    stars: [
+      { name: '五车二', ra: 5.278, dec: 45.998, mag: 0.08 },
+      { name: '五车三', ra: 5.992, dec: 44.947, mag: 1.9 },
+      { name: '五车四', ra: 5.995, dec: 37.213, mag: 2.65 },
+      { name: '五车五', ra: 5.438, dec: 28.607, mag: 1.65 },
+      { name: '五车一', ra: 4.95, dec: 33.166, mag: 2.69 },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]],
+  },
+  {
+    key: 'cma', name: '大犬座',
+    stars: [
+      { name: '天狼星', ra: 6.752, dec: -16.716, mag: -1.46 },
+      { name: '军市一', ra: 6.378, dec: -17.956, mag: 1.98 },
+      { name: '弧矢一', ra: 7.14, dec: -26.393, mag: 1.83 },
+      { name: '弧矢七', ra: 6.977, dec: -28.972, mag: 1.5 },
+      { name: '弧矢二', ra: 7.402, dec: -29.303, mag: 2.45 },
+      { name: '军市增三', ra: 6.338, dec: -30.063, mag: 3.02 },
+    ],
+    edges: [[0, 1], [0, 2], [2, 3], [3, 5], [3, 4], [2, 4]],
+  },
+  {
+    key: 'cmi', name: '小犬座',
+    stars: [
+      { name: '南河三', ra: 7.655, dec: 5.225, mag: 0.34 },
+      { name: '南河二', ra: 7.453, dec: 8.289, mag: 2.89 },
+    ],
+    edges: [[0, 1]],
+  },
+  {
+    key: 'gemini', name: '双子座',
+    stars: [
+      { name: '北河二', ra: 7.577, dec: 31.888, mag: 1.58 },
+      { name: '北河三', ra: 7.755, dec: 28.026, mag: 1.14 },
+      { name: '井宿三', ra: 6.629, dec: 16.399, mag: 1.93 },
+      { name: '井宿一', ra: 7.335, dec: 21.982, mag: 2.0 },
+      { name: '北河一', ra: 6.732, dec: 25.131, mag: 2.98 },
+      { name: '井宿二', ra: 6.383, dec: 22.514, mag: 2.87 },
+      { name: '井宿增一', ra: 6.248, dec: 22.507, mag: 3.31 },
+    ],
+    edges: [[0, 1], [0, 4], [4, 5], [5, 6], [1, 3], [3, 2]],
+  },
+  {
+    key: 'cassiopeia', name: '仙后座',
+    stars: [
+      { name: '王良一', ra: 0.153, dec: 59.15, mag: 2.28 },
+      { name: '王良四', ra: 0.675, dec: 56.537, mag: 2.24 },
+      { name: '策', ra: 0.945, dec: 60.717, mag: 2.47 },
+      { name: '阁道三', ra: 1.43, dec: 60.235, mag: 2.68 },
+      { name: '阁道二', ra: 1.906, dec: 63.67, mag: 3.35 },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 4]],
+  },
+  {
+    key: 'leo', name: '狮子座',
+    stars: [
+      { name: '轩辕十四', ra: 10.14, dec: 11.97, mag: 1.36 },
+      { name: '轩辕十二', ra: 10.33, dec: 19.84, mag: 2.08 },
+      { name: '五帝座一', ra: 11.82, dec: 14.57, mag: 2.14 },
+      { name: '西上相', ra: 11.235, dec: 20.52, mag: 2.56 },
+      { name: '轩辕十一', ra: 9.765, dec: 23.77, mag: 2.98 },
+      { name: '轩辕十三', ra: 9.88, dec: 26.0, mag: 3.88 },
+      { name: '轩辕九', ra: 10.122, dec: 16.76, mag: 3.48 },
+    ],
+    edges: [[5, 4], [4, 1], [1, 6], [6, 0], [1, 3], [3, 2], [2, 0]],
+  },
+  {
+    key: 'uma', name: '大熊座',
+    stars: [
+      { name: '天枢', ra: 11.03, dec: 61.75, mag: 1.79 },
+      { name: '天璇', ra: 11.03, dec: 56.38, mag: 2.37 },
+      { name: '天玑', ra: 11.897, dec: 53.69, mag: 2.44 },
+      { name: '天权', ra: 12.257, dec: 57.03, mag: 3.31 },
+      { name: '玉衡', ra: 12.9, dec: 55.96, mag: 1.77 },
+      { name: '开阳', ra: 13.4, dec: 54.925, mag: 2.27 },
+      { name: '摇光', ra: 13.79, dec: 49.31, mag: 1.86 },
+    ],
+    edges: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]],
+  },
 ];
 
-const DECEMBER_EDGES: Array<[number, number]> = [
-  [0, 1], [1, 2], [2, 0],
-  [1, 3], [3, 4], [4, 5], [5, 6],
-  [1, 7], [7, 8],
-  [2, 9], [9, 10],
+interface WinterStarShape { x: number; y: number; mag: number; }
+interface WinterGroupShape { name: string; stars: WinterStarShape[]; edges: Array<[number, number]>; }
+
+// 将每组的赤经赤纬投影为局部的切平面形状（北朝上、东朝左），归一化到 [-0.5, 0.5]
+const WINTER_SHAPES = new Map<WinterGroupKey, WinterGroupShape>();
+for (const group of WINTER_GROUPS) {
+  let sinSum = 0, cosSum = 0, decSum = 0;
+  for (const star of group.stars) {
+    const raRad = star.ra * Math.PI / 12;
+    sinSum += Math.sin(raRad);
+    cosSum += Math.cos(raRad);
+    decSum += star.dec;
+  }
+  const raMean = (Math.atan2(sinSum, cosSum) * 12 / Math.PI + 24) % 24;
+  const decMean = decSum / group.stars.length;
+  const cosDec = Math.cos(decMean * Math.PI / 180);
+  const raw = group.stars.map((star) => {
+    let dra = star.ra - raMean;
+    if (dra > 12) dra -= 24;
+    if (dra < -12) dra += 24;
+    return { x: -(dra * 15 * cosDec), y: -(star.dec - decMean), mag: star.mag };
+  });
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of raw) {
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  const span = Math.max(maxX - minX, maxY - minY, 0.001);
+  const cx0 = (minX + maxX) / 2, cy0 = (minY + maxY) / 2;
+  WINTER_SHAPES.set(group.key, {
+    name: group.name,
+    edges: group.edges,
+    stars: raw.map((p) => ({ x: (p.x - cx0) / span, y: (p.y - cy0) / span, mag: p.mag })),
+  });
+}
+
+interface WinterPlacement { key: WinterGroupKey; x: number; y: number; size: number; }
+
+// 三套布局：桌面横向 / 手机横屏 / 竖屏；size 为 min(w, h) 的比例
+const WINTER_LAYOUT_WIDE: WinterPlacement[] = [
+  { key: 'orion', x: 0.165, y: 0.36, size: 0.29 },
+  { key: 'taurus', x: 0.066, y: 0.16, size: 0.225 },
+  { key: 'auriga', x: 0.29, y: 0.085, size: 0.2 },
+  { key: 'cma', x: 0.075, y: 0.72, size: 0.225 },
+  { key: 'cmi', x: 0.32, y: 0.575, size: 0.13 },
+  { key: 'gemini', x: 0.82, y: 0.23, size: 0.25 },
+  { key: 'cassiopeia', x: 0.745, y: 0.075, size: 0.155 },
+  { key: 'leo', x: 0.885, y: 0.55, size: 0.235 },
+  { key: 'uma', x: 0.875, y: 0.79, size: 0.225 },
 ];
+
+const WINTER_LAYOUT_SHORT: WinterPlacement[] = [
+  { key: 'taurus', x: 0.066, y: 0.14, size: 0.22 },
+  { key: 'auriga', x: 0.3, y: 0.105, size: 0.17 },
+  { key: 'orion', x: 0.17, y: 0.41, size: 0.34 },
+  { key: 'cma', x: 0.07, y: 0.79, size: 0.24 },
+  { key: 'cmi', x: 0.32, y: 0.56, size: 0.13 },
+  { key: 'cassiopeia', x: 0.72, y: 0.1, size: 0.15 },
+  { key: 'gemini', x: 0.86, y: 0.2, size: 0.28 },
+  { key: 'leo', x: 0.88, y: 0.58, size: 0.25 },
+];
+
+const WINTER_LAYOUT_TALL: WinterPlacement[] = [
+  { key: 'cassiopeia', x: 0.52, y: 0.072, size: 0.22 },
+  { key: 'taurus', x: 0.2, y: 0.108, size: 0.3 },
+  { key: 'auriga', x: 0.81, y: 0.098, size: 0.26 },
+  { key: 'orion', x: 0.27, y: 0.295, size: 0.42 },
+  { key: 'gemini', x: 0.76, y: 0.285, size: 0.34 },
+  { key: 'cma', x: 0.2, y: 0.515, size: 0.34 },
+  { key: 'cmi', x: 0.72, y: 0.46, size: 0.17 },
+];
+
 
 // ============ 地球遮罩 ============
 const EARTH_MASK_ROWS: string[] = ["ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffff27ffffffffffffff","ffffffffffffffffffff80a00003fc7fffffffff","fffffffffffcffffff0001000000003fffffffff","fffffffffff003fffe000000000001fffc07ffff","c30ffffffefc01fffc00000000800ffff98000ff","0000004ffeff007ffc0000000003ffffffffe400","81ffc7fecfb3c07fc00000f8001b7dffffffffff","f0fd7f9fffe1f07f00000300017ff0ffffffffff","005fff8fff20e07c018004000003c00fe3fffffe","01fff7b0fc02003800001c00000000000007fc78","00a038009c038000000010000000000000060000","000007808403f00000000000040000007fc00100","000002000000780000000020df9ff0007c100200","00000017c020000000010df7fffffc0840000000","0000004ff800000000007ffffffffbfd3c800000","00000037f80000000000ffdfffffffffff000000","0000003ffc0000000000f9d87fffffffffb00000","0000003fff0000000000e4f019ffffffff000000","0000007fff200000000f82701dfffffffe000000","0000007fffe00000000f004ffcfffffff8000000","0000003fffc00000000e780ffcfffffff8000000","0000001ffd8800000007f800fffffffff8000000","0000000ffd200000000ffe61fffffffefc000000","0000000ffc000000001fffffffffffff3c000000","00000007f8000000003ffffffdffffff40000000","00000000f8000000007ffffefeffffff00000000","0000000070000000007fffff7fc3ffffe0000000","000000003000000000ffffffffc1fe7e00000000","000000001800000000ffffffbfc0fc3e00000000","0000000009000000007fffffdf80703e00000000","000000000040000000fffffffe00700f00000000","0000000000200000007ffffff000300300000000","000000000001c000003ffffffe00200000000000","000000000003f800001fff87fc00000000000000","000000000003c400000e3e03fc00000000000000","0000000000038c0000000603f800000000000000","000000000006004000000401f000000000000000","000000000004000000000205e000000000000000","000000000000001000000707c000000000000000","000000000008003f000003bf8000000000020000","000000000004007f000003ff8000000000000000","000000000006003f000003ffc000000000000000","000000000002037e000003fec000000000100000","00000000000387fc000007ffc400000000f10000","000000000000ebfc000007ff8c00000001fd8000","0000000000007bfc000007fe0c00000003ff8000","0000000000007ffc000003fe180000001fffc000","0000000000007fe0000003fe180000003fffe000","000000000000ff80000003fe000000003ffff000","000000000000ffc0000001fc000000001ffff000","000000000000ff80000000f8000000001ffff000","000000000000ff00000000f0000000000e1fe000","000000000000fe0000000000000000000003e000","000000000000fc00000000000000000000018000","000000000000f000000000000000000000000000","000000000000e000000000000000000000000000","000000000000e000000000000000000000000010","000000000001c000000000000000000000000000","000000000001c000000000000000000000000000","0000000000018000000000000000000000000000","0000000000008000000000000000000000000000","0000000000000000000000000000000000000000","0000000000000004000800000000000000000000","0000000000000000e33000000000000c00000000","0000000000000007ffc0600000000bff00000000","0107f000000000ffff00f00f93403fff01800000","ffffff8007ecfcffdf00f93fffffffff67fbfff3","ffffffffffffffff7fbfffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","fffffffffffffcffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff","ffffffffffffffffffffffffffffffffffffffff"];
@@ -87,24 +259,6 @@ function gmst(jd: number): number {
   const g = 280.46061837 + 360.98564736629 * (jd - 2451545.0)
     + 0.000387933 * T * T - T * T * T / 38710000;
   return ((g % 360) + 360) % 360;
-}
-
-function raDecToAltAz(raHours: number, decDeg: number, latDeg: number, lstDeg: number): { alt: number; az: number } {
-  const raDeg = raHours * 15;
-  const haDeg = lstDeg - raDeg;
-  const ha = haDeg * Math.PI / 180;
-  const dec = decDeg * Math.PI / 180;
-  const lat = latDeg * Math.PI / 180;
-
-  const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
-  const alt = Math.asin(clamp(sinAlt, -1, 1));
-
-  const y = -Math.sin(ha) * Math.cos(dec);
-  const x = Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(ha);
-  let az = Math.atan2(y, x);
-  if (az < 0) az += 2 * Math.PI;
-
-  return { alt: alt * 180 / Math.PI, az: az * 180 / Math.PI };
 }
 
 const START_TIME = new Date(2008, 11, 17, 0, 0, 0).getTime();
@@ -217,7 +371,6 @@ export default function StarsPage() {
     let chartTween: ChartTween = { active: false, from: 0, to: 0, start: 0, duration: 0 };
 
     const CLUSTER_ORBIT_TILT = 0.35;
-    const OBSERVER_LAT = 35;
     const SAG_RA_HOURS = 19.0;
     const STAR_ROT_SPEED = 0.00025;
     const INITIAL_LST = ((gmst(toJulianDay(new Date(START_TIME))) + 120) % 360 + 360) % 360;
@@ -749,11 +902,18 @@ export default function StarsPage() {
       ctx.globalAlpha = 1;
     };
 
-    const drawDecemberSky = (
-      ox: number, oy: number, scale: number, density: number,
-      lstDeg: number, clipEarth: { cx: number; cy: number; r: number } | null
+    // 十二月十七日可见的冬夜群星：猎户、金牛、御夫、双子、大犬、小犬、仙后、狮子与大熊座
+    const drawWinterSky = (
+      opacity: number,
+      clipEarth: { cx: number; cy: number; r: number } | null
     ) => {
+      if (opacity <= 0.01) return;
       const p = pointerRef.current;
+      const aspect = w / h;
+      const tall = aspect < 1.25;
+      const short = aspect > 1.35 && h < 560;
+      const placements = short ? WINTER_LAYOUT_SHORT : tall ? WINTER_LAYOUT_TALL : WINTER_LAYOUT_WIDE;
+      const unit = Math.min(w, h);
 
       if (clipEarth) {
         ctx.save();
@@ -763,51 +923,61 @@ export default function StarsPage() {
         ctx.clip();
       }
 
-      const visibleStars: Array<{ x: number; y: number; mag: number; idx: number }> = [];
-      for (let i = 0; i < DECEMBER_STARS.length; i++) {
-        const star = DECEMBER_STARS[i];
-        const { alt, az } = raDecToAltAz(star.ra, star.dec, OBSERVER_LAT, lstDeg);
-        if (alt < 0) continue;
-        const azNorm = ((az - 90) / 180) * 0.9;
-        const altNorm = alt / 90;
-        const sx = ox + azNorm * scale * 0.55 + Math.sin(t * 0.00018 + star.ra) * 1.0 + p.x * 4;
-        const sy = oy + (0.45 - altNorm * 0.42) * scale * 0.9 + Math.cos(t * 0.00015 + star.dec) * 0.8 + p.y * 3;
-        visibleStars.push({ x: sx, y: sy, mag: star.mag, idx: i });
-      }
+      for (let gi = 0; gi < placements.length; gi++) {
+        const pl = placements[gi];
+        const shape = WINTER_SHAPES.get(pl.key);
+        if (!shape) continue;
+        const px = pl.x * w + p.x * (6 + (gi % 3) * 3);
+        const py = pl.y * h + p.y * (4 + (gi % 2) * 3);
+        const size = pl.size * unit;
 
-      const visMap = new Map<number, { x: number; y: number }>();
-      for (const v of visibleStars) visMap.set(v.idx, { x: v.x, y: v.y });
+        // 星座连线：纤细的灰白尘粒
+        ctx.fillStyle = 'rgb(208,212,210)';
+        for (let ei = 0; ei < shape.edges.length; ei++) {
+          const [ai, bi] = shape.edges[ei];
+          const a = shape.stars[ai], b = shape.stars[bi];
+          if (!a || !b) continue;
+          const ax = px + a.x * size, ay = py + a.y * size;
+          const bx = px + b.x * size, by = py + b.y * size;
+          const dx = bx - ax, dy = by - ay;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const steps = Math.max(4, Math.min(120, Math.floor(dist / 3.4)));
+          for (let q = 0; q <= steps; q++) {
+            const w0 = q / steps;
+            ctx.globalAlpha = (0.30 + Math.sin(t * 0.0008 + w0 * 6 + ei) * 0.08) * opacity;
+            ctx.fillRect(ax + dx * w0, ay + dy * w0, 1, 1);
+          }
+        }
 
-      ctx.fillStyle = 'rgb(220,222,218)';
-      for (const [ai, bi] of DECEMBER_EDGES) {
-        const a = visMap.get(ai);
-        const b = visMap.get(bi);
-        if (!a || !b) continue;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const steps = Math.max(8, Math.floor(dist / 4));
-        for (let s = 0; s <= steps; s++) {
-          const q = s / steps;
-          ctx.globalAlpha = (0.10 + Math.sin(t * 0.0008 + q * 4) * 0.03) * density;
-          ctx.fillRect(a.x + dx * q, a.y + dy * q, 1.0, 1.0);
+        // 亮星：微光核 + 周围碎粒，是主星座之外更小的粒子星团
+        for (let i = 0; i < shape.stars.length; i++) {
+          const st = shape.stars[i];
+          const sx = px + st.x * size + Math.sin(t * 0.00021 + i * 1.7 + gi) * 0.9;
+          const sy = py + st.y * size + Math.cos(t * 0.00017 + i * 2.3) * 0.7;
+          const pulse = 0.82 + Math.sin(t * 0.001 + i * 1.9 + gi) * 0.18;
+          const glowR = (5.2 + Math.max(0, 2.35 - st.mag) * 3.5) * pulse;
+          ctx.globalAlpha = 0.95 * opacity;
+          ctx.drawImage(glowR > 14 ? glowSprite : glowSpriteSmall, sx - glowR, sy - glowR, glowR * 2, glowR * 2);
+
+          const dotR = (0.9 + Math.max(0, 2.2 - st.mag) * 0.62) * pulse;
+          ctx.fillStyle = 'rgb(250,250,246)';
+          ctx.globalAlpha = 0.95 * opacity;
+          ctx.beginPath();
+          ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (st.mag < 2.4) {
+            ctx.fillStyle = 'rgb(234,236,232)';
+            for (let k = 0; k < 7; k++) {
+              const ang = k * 2.399963 + i * 1.3 + gi;
+              const rr = glowR * (0.38 + ((k * 0.618 + i * 0.27) % 1) * 0.85);
+              ctx.globalAlpha = (0.20 + Math.sin(t * 0.0009 + k + i) * 0.07) * opacity;
+              ctx.fillRect(sx + Math.cos(ang) * rr, sy + Math.sin(ang) * rr, 1, 1);
+            }
+          }
         }
       }
       ctx.globalAlpha = 1;
-
-      for (const st of visibleStars) {
-        const pulse = 0.85 + Math.sin(t * 0.001 + st.x * 0.01) * 0.15;
-        const glowR = (6 + (2 - st.mag) * 5) * pulse;
-        const sprite = glowR > 10 ? glowSprite : glowSpriteSmall;
-        ctx.globalAlpha = 0.9 * density;
-        ctx.drawImage(sprite, st.x - glowR, st.y - glowR, glowR * 2, glowR * 2);
-        ctx.globalAlpha = 1;
-
-        ctx.fillStyle = 'rgb(255,255,252)';
-        ctx.globalAlpha = 0.88 * density;
-        ctx.beginPath(); ctx.arc(st.x, st.y, 1.0 + (2 - st.mag) * 0.6, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
       if (clipEarth) ctx.restore();
     };
 
@@ -1075,7 +1245,6 @@ export default function StarsPage() {
       drawDust(p.x, p.y, lerp(0.85, 0.72, mix));
       if (entryA > 0.005) drawEntry(cx, cy, entryA);
 
-      const skyLst = INITIAL_LST + Math.sin(t * 0.000025) * 0.3;
 
       ctx.globalAlpha = sceneA;
       if (sceneA > 0.005) {
@@ -1111,7 +1280,6 @@ export default function StarsPage() {
         // 星座在两种视角间连续变形：从地球上方迁移、放大为星盘中心
         const starX = lerp(clusterCenterX + p.x * 24, chartCx, cb);
         const starY = lerp(clusterCenterY, chartStarY, cb);
-        const decScale = lerp(clusterScale, chartR * 1.16, cb);
         const sgrScale = lerp(clusterScale, chartR * 1.72, cb);
 
         // 地球随过渡向下沉出画面并淡出
@@ -1150,9 +1318,10 @@ export default function StarsPage() {
         const clipEarth = earthVisible
           ? { cx: earthCx, cy: earthCy, r: earthBaseR }
           : null;
+        drawWinterSky(sceneA * (1 - cb), clipEarth);
+
         ctx.save();
         ctx.globalAlpha = sceneA;
-        drawDecemberSky(starX, starY, decScale, 1, skyLst, clipEarth);
         drawSagittarius(starX, starY, sgrScale, 1, clipEarth);
         ctx.restore();
 

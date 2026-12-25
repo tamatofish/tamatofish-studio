@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 
 export const metadata: Metadata = {
-  title: '灰境行者 | Grey Walker',
-  description: '以粒子构筑的灰境行者体验：进入灰境，观测地球与人马座。',
+  title: { absolute: '群星' },
+  description: '以粒子构筑的群星：地球、射手座与十二月冬夜星座。',
 };
 
 // 全屏粒子体验：允许延伸到手机刘海 / 安全区，并固定缩放
