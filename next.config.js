@@ -17,10 +17,24 @@ const nextConfig = {
     ],
   },
 
+  async rewrites() {
+    return [
+      // 单文件页面：/jinyuan 直接对应 public/jinyuan/index.html
+      { source: '/jinyuan', destination: '/jinyuan/index.html' },
+      { source: '/jinyuan/', destination: '/jinyuan/index.html' },
+    ];
+  },
+
   async headers() {
     return [
       {
         source: '/poem/:path*',
+        headers: [
+          { key: 'Content-Type', value: 'text/html; charset=utf-8' },
+        ],
+      },
+      {
+        source: '/jinyuan/:path*',
         headers: [
           { key: 'Content-Type', value: 'text/html; charset=utf-8' },
         ],
